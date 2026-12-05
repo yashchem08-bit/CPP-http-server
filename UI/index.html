@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++14 HTTP/1.1 Server</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --border: #2a3040;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --ok: #3fb950;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 760px; margin: 0 auto; display: grid; gap: 1.25rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.1rem; color: var(--accent); }
+    p { margin: 0; color: var(--muted); }
+    .row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    input {
+      flex: 1;
+      min-width: 180px;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    button {
+      padding: 0.55rem 0.9rem;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: #0b0e14;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.4rem; }
+            <button onclick="loadHealth()">Refresh</button>
+      </div>
+      <pre id="health-json">{}</pre>
+    </div>
+
+    <div class="card">
+      <h2>Thread-Safe In-Memory Items (GET / POST /api/items)</h2>
+      <form class="row" onsubmit="addItem(event)">
+        <input id="item-name" type="text" placeholder="Enter new item name..." required />
+        <button type="submit">Add Item</button>
+      </form>
+      <ul id="items-list"></ul>
+    </div>
+  </div>
+
+  <script>
+    async function loadHealth() {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      document.getElementById('health-status').textContent =
+        `${data.status.toUpperCase()} • ${data.total_requests} requests • ${data.uptime_ms} ms uptime`;
+      document.getElementById('health-json').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function loadItems() {
+      const res = await fetch('/api/items');
+      const data = await res.json();
+      const ul = document.getElementById('items-list');
+      ul.innerHTML = '';
+      for (const item of data.items) {
+        const li = document.createElement('li');
+        li.textContent = `#${item.id} — ${item.name}`;
+        ul.appendChild(li);
+      }
+    }
+
+    async function addItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('item-name');
+      const name = input.value.trim();
+      if (!name) return;
+      await fetch('/api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      input.value = '';
+      await Promise.all([loadItems(), loadHealth()]);
+    }
+
+    loadHealth();
+    loadItems();
+  </script>
+</body>
+</html>
