@@ -53,7 +53,38 @@
     }
     button:hover { opacity: 0.9; }
     ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.4rem; }
-            <button onclick="loadHealth()">Refresh</button>
+    li {
+      padding: 0.5rem 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .badge { color: var(--ok); font-weight: 600; font-size: 0.9rem; }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 0;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>C++14 Multi-Threaded HTTP/1.1 Server</h1>
+      <p>Powered by Winsock2 &amp; a custom Win32 RAII Thread Pool</p>
+    </div>
+
+    <div class="card">
+      <h2>Server Health</h2>
+      <div class="row">
+        <span id="health-status" class="badge">Checking...</span>
+        <button onclick="loadHealth()">Refresh</button>
       </div>
       <pre id="health-json">{}</pre>
     </div>
